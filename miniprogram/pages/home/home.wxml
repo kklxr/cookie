@@ -1,0 +1,102 @@
+<!--
+  首页 - 三餐四季点菜小程序
+  包含：导航栏、问候区域、今日点菜、快捷操作、本月统计
+-->
+<navigation-bar
+  title="三餐四季"
+  back="{{false}}"
+  color="white"
+  background="linear-gradient(180deg, #6B9F6A 0%, #8FBC8F 100%)"
+></navigation-bar>
+
+<!-- 可滚动内容区域 -->
+<scroll-view scroll-y class="page-container">
+  <view class="page-content">
+    <!-- 1. 问候区域 -->
+    <view class="greeting-section">
+      <text class="greeting-text">{{greeting}}</text>
+      <view class="avatar-row">
+        <!-- 左侧：当前用户头像 -->
+        <view class="avatar-item">
+          <image
+            class="avatar-img"
+            src="{{userInfo.avatarUrl}}"
+            mode="aspectFill"
+          />
+          <text class="avatar-name">{{userInfo.nickname || '我'}}</text>
+        </view>
+        <!-- 中间：爱心 + 天数 badge -->
+        <view class="heart-wrapper">
+          <view class="days-badge" wx:if="{{relationship.days}}">{{relationship.days}}天</view>
+          <text class="heart-icon">❤️</text>
+        </view>
+        <!-- 右侧：对方头像 -->
+        <view class="avatar-item">
+          <image
+            class="avatar-img"
+            src="{{relationship.partner.avatarUrl}}"
+            mode="aspectFill"
+          />
+          <text class="avatar-name">{{relationship.partner.nickname || 'TA'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 2. 今日点菜卡片 -->
+    <view class="card today-order-card">
+      <text class="section-title">🍳 今日点菜</text>
+      <!-- 未点菜状态 -->
+      <view class="empty-state" wx:if="{{!hasOrder}}">
+        <text class="empty-text">今天还没有点菜哦~</text>
+        <button class="btn-primary" bindtap="goToOrder">去点菜</button>
+      </view>
+      <!-- 已点菜状态：展示点菜记录列表 -->
+      <view class="order-list" wx:else>
+        <view
+          class="order-item"
+          wx:for="{{todayOrders}}"
+          wx:key="id"
+        >
+          <view class="order-dishes">
+            <text
+              class="dish-tag"
+              wx:for="{{item.dishes}}"
+              wx:for-item="dish"
+              wx:key="id"
+            >{{dish.name}} x{{dish.quantity}}</text>
+          </view>
+          <text class="order-comment" wx:if="{{item.comment}}">{{item.comment}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 3. 快捷操作区域 -->
+    <view class="card quick-actions-card">
+      <text class="section-title">⚡ 快捷操作</text>
+      <view class="quick-grid">
+        <view class="quick-item" bindtap="goToProfile">
+          <view class="quick-icon quick-icon-blue">🧑</view>
+          <text class="quick-label">个人中心</text>
+        </view>
+        <view class="quick-item" bindtap="goToBindRelation">
+          <view class="quick-icon quick-icon-pink">💕</view>
+          <text class="quick-label">绑定关系</text>
+        </view>
+        <view class="quick-item" bindtap="goToHistory">
+          <view class="quick-icon quick-icon-green">📋</view>
+          <text class="quick-label">最近点菜</text>
+        </view>
+        <view class="quick-item" bindtap="goToNotify">
+          <view class="quick-icon quick-icon-orange">🔔</view>
+          <text class="quick-label">订阅通知</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 4. 本月统计（可选） -->
+    <view class="card stats-card" wx:if="{{stats.monthOrderCount !== undefined}}">
+      <text class="section-title">📊 本月统计</text>
+      <text class="stats-text">本月点菜 {{stats.monthOrderCount || 0}} 次</text>
+    </view>
+  </view>
+</scroll-view>

@@ -1,0 +1,199 @@
+<!--
+  点菜页 - 三餐四季
+  布局：导航栏 → 标题 → 搜索框 → 左右分栏(分类+菜品) → 底部操作栏 → 确认弹窗
+-->
+<navigation-bar title="三餐四季" back="{{false}}" color="white" background="#5B8C5A"></navigation-bar>
+
+<!-- 主容器：固定高度，禁止页面整体滚动 -->
+<view class="order-page">
+  <!-- 1. 标题区域 -->
+  <view class="title-section">
+    <text class="main-title">今天吃什么？</text>
+    <text class="sub-title">选好菜品，通知廖新茹~</text>
+  </view>
+
+  <!-- 2. 搜索框 -->
+  <view class="search-section">
+    <view class="search-bar">
+      <text class="search-icon">🔍</text>
+      <input
+        class="search-input"
+        placeholder="搜索菜品"
+        placeholder-class="search-placeholder"
+        value="{{searchKeyword}}"
+        bindinput="onSearchInput"
+      />
+    </view>
+  </view>
+
+  <!-- 3. 左右分栏核心区域 -->
+  <view class="content-wrapper">
+    <!-- 左侧分类栏 -->
+    <scroll-view
+      scroll-y
+      class="category-scroll"
+      scroll-with-animation
+      enhanced
+      show-scrollbar="{{false}}"
+    >
+      <view
+        class="category-item {{selectedCategory === item.categoryId ? 'active' : ''}}"
+        wx:for="{{categories}}"
+        wx:key="categoryId"
+        data-id="{{item.categoryId}}"
+        bindtap="selectCategory"
+      >
+        <text class="category-icon">{{item.categoryIcon}}</text>
+        <text class="category-name">{{item.categoryName}}</text>
+      </view>
+    </scroll-view>
+
+    <!-- 右侧菜品列表 -->
+    <scroll-view
+      scroll-y
+      class="dish-scroll"
+      scroll-into-view="{{scrollIntoView}}"
+      scroll-with-animation
+      enhanced
+      show-scrollbar="{{false}}"
+      bindscroll="onDishScroll"
+    >
+      <view
+        class="dish-group"
+        wx:for="{{filteredDishes}}"
+        wx:key="categoryId"
+        id="group-{{item.categoryId}}"
+      >
+        <!-- 分类小标题 -->
+        <view class="group-title">
+          <text class="group-icon">{{item.categoryIcon}}</text>
+          <text class="group-name">{{item.categoryName}}</text>
+        </view>
+        <!-- 菜品列表 -->
+        <view
+          class="dish-item"
+          wx:for="{{item.dishes}}"
+          wx:for-item="dish"
+          wx:key="id"
+        >
+          <view class="dish-main">
+            <!-- 左侧：菜品图片 -->
+            <view class="dish-image-wrap">
+              <image
+                wx:if="{{dish.imageUrl}}"
+                class="dish-image"
+                src="{{dish.imageUrl}}"
+                mode="aspectFill"
+              />
+              <view wx:else class="dish-image-placeholder">
+                <text class="placeholder-emoji">🍽️</text>
+              </view>
+            </view>
+            <!-- 中间：菜品信息 -->
+            <view class="dish-info">
+              <text class="dish-name">{{dish.name}}</text>
+              <text class="dish-tag" wx:if="{{dish.tag}}">"{{dish.tag}}"</text>
+              <text class="dish-order-count">已点{{dish.orderCount}}次</text>
+            </view>
+            <!-- 右侧：选择框（使用 dish.selectedQuantity 判断是否选中） -->
+            <view
+              class="dish-check {{dish.selectedQuantity > 0 ? 'checked' : ''}}"
+              data-id="{{dish.id}}"
+              bindtap="toggleDish"
+            >
+              <text wx:if="{{dish.selectedQuantity > 0}}" class="check-icon">✓</text>
+            </view>
+          </view>
+          <!-- 已选时显示数量控制器 -->
+          <view
+            class="quantity-control"
+            wx:if="{{dish.selectedQuantity > 0}}"
+          >
+            <view
+              class="qty-btn minus"
+              data-id="{{dish.id}}"
+              bindtap="reduceQuantity"
+            >-</view>
+            <text class="qty-num">{{dish.selectedQuantity}}</text>
+            <view
+              class="qty-btn plus"
+              data-id="{{dish.id}}"
+              bindtap="addQuantity"
+            >+</view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 4. 底部操作栏（固定吸底，预留 tabbar 空间） -->
+  <view class="bottom-bar">
+    <view class="bottom-left">
+      <text class="bottom-icon">🐸</text>
+      <text class="bottom-text">{{totalCount > 0 ? '已选' + totalCount + '道' : '请选择菜品'}}</text>
+    </view>
+    <view
+      class="confirm-btn {{totalCount > 0 ? 'active' : ''}}"
+      bindtap="showConfirm"
+    >
+      确认点菜
+    </view>
+  </view>
+</view>
+
+<!-- 5. 确认点菜弹窗（模态） -->
+<view class="modal-mask" wx:if="{{showConfirmModal}}" catchtap="hideConfirm">
+  <view class="modal-content" catchtap="preventClose">
+    <view class="modal-title">确认点菜</view>
+    <!-- 已选菜品列表 -->
+    <scroll-view scroll-y class="modal-dish-list" enhanced show-scrollbar="{{false}}">
+      <view
+        class="modal-dish-item"
+        wx:for="{{confirmDishList}}"
+        wx:key="id"
+      >
+        <text class="modal-dish-name">{{item.name}}</text>
+        <text class="modal-dish-qty">x{{item.quantity}}</text>
+      </view>
+    </scroll-view>
+    <!-- 留言输入框 -->
+    <input
+      class="modal-comment"
+      placeholder="想说点什么..."
+      placeholder-class="modal-placeholder"
+      value="{{comment}}"
+      bindinput="onCommentInput"
+    />
+    <!-- 餐次选择 -->
+    <view class="meal-type-section">
+      <text class="meal-type-label">餐次</text>
+      <view class="meal-type-options">
+        <view
+          class="meal-type-item {{mealType === 'breakfast' ? 'active' : ''}}"
+          data-type="breakfast"
+          bindtap="selectMealType"
+        >早餐</view>
+        <view
+          class="meal-type-item {{mealType === 'lunch' ? 'active' : ''}}"
+          data-type="lunch"
+          bindtap="selectMealType"
+        >午餐</view>
+        <view
+          class="meal-type-item {{mealType === 'dinner' ? 'active' : ''}}"
+          data-type="dinner"
+          bindtap="selectMealType"
+        >晚餐</view>
+        <view
+          class="meal-type-item {{mealType === 'other' ? 'active' : ''}}"
+          data-type="other"
+          bindtap="selectMealType"
+        >其他</view>
+      </view>
+    </view>
+    <!-- 确认/取消按钮 -->
+    <view class="modal-actions">
+      <view class="modal-btn cancel" bindtap="hideConfirm">取消</view>
+      <view class="modal-btn confirm" bindtap="submitOrder">确认</view>
+    </view>
+  </view>
+</view>

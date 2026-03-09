@@ -1,0 +1,63 @@
+<!--
+  登录引导页 - 三餐四季
+  首次登录时引导用户设置头像和昵称
+  使用 chooseAvatar + type="nickname" 替代已废弃的 getUserProfile
+-->
+<navigation-bar
+  title="三餐四季"
+  back="{{false}}"
+  color="white"
+  background="#5B8C5A"
+></navigation-bar>
+
+<scroll-view scroll-y class="page-container">
+  <view class="page-content">
+    <!-- 欢迎区域 -->
+    <view class="welcome-section">
+      <text class="welcome-icon">🍳</text>
+      <text class="welcome-title">欢迎来到三餐四季</text>
+      <text class="welcome-subtitle">设置你的头像和昵称吧</text>
+    </view>
+
+    <!-- 头像选择区域 -->
+    <view class="form-section">
+      <view class="avatar-wrapper">
+        <button
+          class="avatar-btn"
+          open-type="chooseAvatar"
+          bindchooseavatar="onChooseAvatar"
+        >
+          <image
+            wx:if="{{avatarUrl}}"
+            class="avatar-img"
+            src="{{avatarUrl}}"
+            mode="aspectFill"
+          />
+          <view wx:else class="avatar-placeholder">
+            <text class="avatar-placeholder-text">点击选择头像</text>
+          </view>
+        </button>
+      </view>
+
+      <!-- 昵称输入框 -->
+      <view class="nickname-input-wrapper">
+        <input
+          class="nickname-input"
+          type="nickname"
+          placeholder="请输入昵称"
+          value="{{nickname}}"
+          bindinput="onNicknameInput"
+        />
+      </view>
+
+      <!-- 完成设置按钮 -->
+      <button
+        class="btn-submit"
+        disabled="{{loading}}"
+        bindtap="submit"
+      >
+        {{loading ? '提交中...' : '完成设置'}}
+      </button>
+    </view>
+  </view>
+</scroll-view>

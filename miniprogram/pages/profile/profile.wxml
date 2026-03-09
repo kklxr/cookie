@@ -1,0 +1,47 @@
+<!--
+  个人中心页 - 三餐四季
+  展示用户信息：头像、昵称、邀请码
+  支持修改头像、昵称，复制邀请码
+-->
+<navigation-bar
+  title="三餐四季"
+  back="{{true}}"
+  color="white"
+  background="#5B8C5A"
+></navigation-bar>
+
+<scroll-view scroll-y class="page-container">
+  <view class="page-content">
+    <!-- 用户信息卡片 -->
+    <view class="user-card">
+      <image
+        class="user-avatar"
+        src="{{userInfo.avatarUrl || defaultAvatar}}"
+        mode="aspectFill"
+      />
+      <text class="user-nickname">{{userInfo.nickname || '未设置昵称'}}</text>
+      <text class="user-invite-code">邀请码: {{userInfo.inviteCode || '-'}}</text>
+    </view>
+
+    <!-- 功能列表 -->
+    <view class="menu-card">
+      <view class="menu-item" bindtap="changeAvatar">
+        <text class="menu-label">修改头像</text>
+        <text class="menu-arrow">></text>
+      </view>
+      <view class="menu-divider"></view>
+      <view class="menu-item" bindtap="changeNickname">
+        <text class="menu-label">修改昵称</text>
+        <text class="menu-arrow">></text>
+      </view>
+      <view class="menu-divider"></view>
+      <view class="menu-item" bindtap="copyInviteCode">
+        <text class="menu-label">我的邀请码</text>
+        <text class="menu-arrow">></text>
+      </view>
+    </view>
+
+    <!-- 关于版本 -->
+    <view class="version-info">关于版本 v1.0</view>
+  </view>
+</scroll-view>

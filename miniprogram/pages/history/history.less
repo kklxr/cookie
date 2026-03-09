@@ -1,0 +1,183 @@
+/**
+ * 历史页样式 - 三餐四季
+ * 使用 app.less 全局变量
+ */
+@import '../../app.less';
+
+/* ========== 页面容器 ========== */
+.page-container {
+  height: 100vh;
+  background: @bg-color;
+}
+
+.page-content {
+  padding-bottom: 120rpx; /* 预留底部 tabbar 高度 */
+}
+
+/* ========== 标题区域 ========== */
+.page-title {
+  display: block;
+  font-size: 48rpx;
+  font-weight: bold;
+  color: @text-primary;
+  padding: 32rpx 32rpx 8rpx;
+}
+
+.page-subtitle {
+  display: block;
+  font-size: 26rpx;
+  color: @text-secondary;
+  padding: 0 32rpx 24rpx;
+}
+
+/* ========== 记录卡片列表 ========== */
+.card-list {
+  padding: 0 24rpx;
+}
+
+.history-card {
+  margin-bottom: 24rpx;
+  padding: 28rpx 32rpx;
+}
+
+/* 第一行：日期 + 时间 */
+.date-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.date-label {
+  font-size: 28rpx;
+  color: @text-primary;
+}
+
+.time-label {
+  font-size: 24rpx;
+  color: @text-secondary;
+}
+
+/* 第二行：菜品标签 */
+.dish-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+  margin-bottom: 16rpx;
+}
+
+.dish-tag {
+  display: flex;
+  align-items: center;
+  background: @primary-light;
+  border-radius: 32rpx;
+  padding: 8rpx 16rpx;
+  gap: 8rpx;
+}
+
+.dish-tag-img {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dish-tag-placeholder {
+  width: 40rpx;
+  height: 40rpx;
+  line-height: 40rpx;
+  text-align: center;
+  font-size: 24rpx;
+  background: #E0E0E0;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dish-tag-name {
+  font-size: 24rpx;
+  color: @text-primary;
+}
+
+/* 第三行：留言 */
+.comment-row {
+  margin-bottom: 16rpx;
+}
+
+.comment-wrap {
+  display: flex;
+  align-items: center;
+  background: @primary-light;
+  border-radius: 12rpx;
+  padding: 12rpx 16rpx;
+  gap: 8rpx;
+}
+
+.comment-icon {
+  font-size: 24rpx;
+}
+
+.comment-text {
+  font-size: 26rpx;
+  color: @primary-color;
+}
+
+/* 第四行：昵称 + 共 N 道 */
+.footer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footer-user {
+  font-size: 24rpx;
+  color: @text-secondary;
+}
+
+.footer-count {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: @primary-color;
+}
+
+/* ========== 列表底部 ========== */
+.list-footer {
+  padding: 32rpx 0 48rpx;
+  text-align: center;
+}
+
+.loading-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+}
+
+.weui-loading {
+  width: 40rpx;
+  height: 40rpx;
+  border: 4rpx solid @primary-light;
+  border-top-color: @primary-color;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-text {
+  font-size: 26rpx;
+  color: @text-secondary;
+}
+
+.no-more-text {
+  font-size: 26rpx;
+  color: @text-secondary;
+}
+
+.empty-text {
+  font-size: 28rpx;
+  color: @text-secondary;
+}

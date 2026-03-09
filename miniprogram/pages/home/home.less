@@ -1,0 +1,226 @@
+/**
+ * 首页样式 - 三餐四季
+ * 使用 app.less 中的全局变量
+ */
+@import '../../app.less';
+
+/* ========== 颜色变量（与设计规范一致） ========== */
+@nav-gradient-start: #6B9F6A;
+@nav-gradient-end: #8FBC8F;
+@heart-color: #FF6B6B;
+@days-badge-bg: #5B8C5A;
+@quick-icon-blue: #E3F2FD;
+@quick-icon-pink: #FCE4EC;
+@quick-icon-green: #E8F5E9;
+@quick-icon-orange: #FFF3E0;
+
+/* ========== 页面容器 ========== */
+.page-container {
+  height: 100vh;
+  background: @bg-color;
+}
+
+.page-content {
+  padding-bottom: 32rpx;
+  /* 导航栏下方绿色渐变过渡到背景色 */
+  background: linear-gradient(180deg, @nav-gradient-end 0%, @nav-gradient-end 120rpx, @bg-color 200rpx);
+}
+
+/* ========== 1. 问候区域 ========== */
+.greeting-section {
+  padding: 32rpx 32rpx 40rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.greeting-text {
+  font-size: 44rpx;
+  font-weight: bold;
+  color: @text-primary;
+  margin-bottom: 32rpx;
+  text-align: center;
+}
+
+.avatar-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 24rpx;
+}
+
+.avatar-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.avatar-img {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  background: @card-color;
+  border: 4rpx solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
+}
+
+.avatar-name {
+  font-size: 26rpx;
+  color: @text-primary;
+  margin-top: 12rpx;
+}
+
+/* 爱心 + 天数区域 */
+.heart-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 16rpx;
+}
+
+.days-badge {
+  background: @days-badge-bg;
+  color: #fff;
+  font-size: 22rpx;
+  font-weight: 500;
+  padding: 4rpx 12rpx;
+  border-radius: 20rpx;
+  margin-bottom: 8rpx;
+}
+
+.heart-icon {
+  font-size: 48rpx;
+  line-height: 1;
+}
+
+/* ========== 2. 今日点菜卡片 ========== */
+.today-order-card {
+  margin: 0 24rpx 24rpx;
+}
+
+.section-title {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: @text-primary;
+  margin-bottom: 24rpx;
+}
+
+/* 未点菜空状态 */
+.today-order-card .empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48rpx 0;
+}
+
+.today-order-card .empty-text {
+  font-size: 28rpx;
+  color: @text-secondary;
+  margin-bottom: 32rpx;
+}
+
+.today-order-card .btn-primary {
+  margin: 0;
+}
+
+/* 已点菜列表 */
+.order-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.order-item {
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.order-item:last-child {
+  border-bottom: none;
+}
+
+.order-dishes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-bottom: 8rpx;
+}
+
+.dish-tag {
+  display: inline-block;
+  background: @primary-light;
+  color: @primary-color;
+  font-size: 24rpx;
+  padding: 8rpx 16rpx;
+  border-radius: 12rpx;
+}
+
+.order-comment {
+  font-size: 26rpx;
+  color: @text-secondary;
+  margin-left: 0;
+}
+
+/* ========== 3. 快捷操作 ========== */
+.quick-actions-card {
+  margin: 0 24rpx 24rpx;
+}
+
+.quick-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32rpx;
+  margin-top: 8rpx;
+}
+
+.quick-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24rpx 0;
+}
+
+.quick-icon {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 44rpx;
+  margin-bottom: 12rpx;
+}
+
+.quick-icon-blue {
+  background: @quick-icon-blue;
+}
+
+.quick-icon-pink {
+  background: @quick-icon-pink;
+}
+
+.quick-icon-green {
+  background: @quick-icon-green;
+}
+
+.quick-icon-orange {
+  background: @quick-icon-orange;
+}
+
+.quick-label {
+  font-size: 26rpx;
+  color: @text-primary;
+}
+
+/* ========== 4. 本月统计 ========== */
+.stats-card {
+  margin: 0 24rpx 24rpx;
+}
+
+.stats-text {
+  font-size: 28rpx;
+  color: @text-secondary;
+}

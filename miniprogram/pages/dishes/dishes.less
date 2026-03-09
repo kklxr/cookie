@@ -1,0 +1,311 @@
+/**
+ * 菜品库页样式 - 三餐四季
+ */
+@import '../../app.less';
+
+/* ========== 页面容器 ========== */
+.page-container {
+  height: 100vh;
+}
+
+.page-content {
+  padding-bottom: 160rpx;
+}
+
+/* ========== 分类筛选 Tab ========== */
+.category-tabs {
+  white-space: nowrap;
+  padding: 16rpx 32rpx;
+}
+
+.category-tab {
+  display: inline-block;
+  padding: 12rpx 28rpx;
+  margin-right: 16rpx;
+  font-size: 26rpx;
+  color: @text-secondary;
+  border-radius: 24rpx;
+  background: @card-color;
+
+  &.active {
+    color: @primary-color;
+    background: @primary-light;
+    font-weight: 500;
+  }
+}
+
+/* ========== 菜品列表 ========== */
+.dish-list {
+  padding: 0 24rpx;
+}
+
+.dish-card {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+}
+
+/* 菜品图片 */
+.dish-img-wrap {
+  width: 160rpx;
+  height: 120rpx;
+  flex-shrink: 0;
+  border-radius: 16rpx;
+  overflow: hidden;
+}
+
+.dish-img {
+  width: 100%;
+  height: 100%;
+}
+
+.dish-img-placeholder {
+  width: 100%;
+  height: 100%;
+  background: #E8E8E8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48rpx;
+}
+
+/* 菜品信息 */
+.dish-info {
+  flex: 1;
+  margin-left: 24rpx;
+  position: relative;
+}
+
+.dish-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: @text-primary;
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.dish-meta {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 6rpx;
+}
+
+.dish-category-tag {
+  font-size: 22rpx;
+  color: @primary-color;
+  background: @primary-light;
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+}
+
+.dish-tag-text {
+  font-size: 22rpx;
+  color: @primary-color;
+}
+
+.dish-order-count {
+  font-size: 22rpx;
+  color: @text-secondary;
+  display: block;
+}
+
+/* 操作按钮 */
+.dish-actions {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  gap: 16rpx;
+}
+
+.action-btn {
+  font-size: 32rpx;
+  padding: 4rpx;
+
+  &.danger {
+    color: @danger-color;
+  }
+}
+
+/* ========== 悬浮按钮 ========== */
+.fab {
+  position: fixed;
+  right: 48rpx;
+  bottom: 180rpx;
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50%;
+  background: @primary-color;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 24rpx rgba(91, 140, 90, 0.4);
+  z-index: 100;
+}
+
+.fab-icon {
+  font-size: 56rpx;
+  color: #fff;
+  font-weight: 300;
+  line-height: 1;
+}
+
+/* ========== 弹窗 ========== */
+.modal-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: flex-end;
+  z-index: 1000;
+}
+
+.modal-content {
+  width: 100%;
+  background: @card-color;
+  border-radius: 32rpx 32rpx 0 0;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.modal-header {
+  padding: 32rpx 32rpx 0;
+}
+
+.modal-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: @text-primary;
+}
+
+.modal-body {
+  padding: 24rpx 32rpx;
+}
+
+/* 表单项 */
+.form-item {
+  margin-bottom: 28rpx;
+}
+
+.form-label {
+  display: block;
+  font-size: 26rpx;
+  color: @text-secondary;
+  margin-bottom: 12rpx;
+}
+
+.form-input {
+  width: 100%;
+  padding: 20rpx;
+  background: #F5F5F5;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  box-sizing: border-box;
+}
+
+.form-picker {
+  padding: 20rpx;
+  background: #F5F5F5;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  color: @text-primary;
+}
+
+/* ========== 图片上传区域 ========== */
+.image-upload-area {
+  width: 240rpx;
+  height: 180rpx;
+}
+
+.image-preview-wrap {
+  width: 100%;
+  height: 100%;
+  border-radius: 16rpx;
+  overflow: hidden;
+  position: relative;
+}
+
+.upload-preview {
+  width: 100%;
+  height: 100%;
+}
+
+/* 图片上方的"重新选择"遮罩 */
+.image-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(0, 0, 0, 0.45);
+  padding: 8rpx 0;
+  text-align: center;
+}
+
+.overlay-text {
+  color: #fff;
+  font-size: 22rpx;
+}
+
+/* 无图片时的上传入口 */
+.upload-actions {
+  width: 100%;
+  height: 100%;
+  background: #F5F5F5;
+  border-radius: 16rpx;
+  border: 2rpx dashed #CCCCCC;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.upload-icon-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.upload-camera-icon {
+  font-size: 56rpx;
+}
+
+.upload-hint {
+  font-size: 24rpx;
+  color: @text-secondary;
+}
+
+/* ========== 弹窗底部按钮 ========== */
+.modal-footer {
+  display: flex;
+  gap: 24rpx;
+  padding: 16rpx 32rpx 48rpx;
+}
+
+.btn-cancel, .btn-confirm {
+  flex: 1;
+  padding: 24rpx;
+  border-radius: 16rpx;
+  font-size: 30rpx;
+  text-align: center;
+  border: none;
+}
+
+.btn-cancel {
+  background: #F5F5F5;
+  color: @text-secondary;
+}
+
+.btn-confirm {
+  background: @primary-color;
+  color: #fff;
+}
+
+.btn-cancel::after, .btn-confirm::after {
+  border: none;
+}

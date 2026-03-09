@@ -1,0 +1,189 @@
+<!--
+  菜品库页 - 三餐四季点菜小程序
+  菜品管理：分类筛选、搜索、添加、编辑、删除
+-->
+<navigation-bar
+  title="三餐四季"
+  back="{{false}}"
+  color="white"
+  background="#5B8C5A"
+></navigation-bar>
+
+<scroll-view
+  scroll-y
+  class="page-container"
+  enhanced="{{true}}"
+  show-scrollbar="{{false}}"
+>
+  <view class="page-content">
+    <!-- 标题 -->
+    <text class="page-title">菜品管理</text>
+    <text class="page-subtitle">管理你的专属菜单~</text>
+
+    <!-- 搜索框 -->
+    <view class="search-bar">
+      <text class="search-icon">🔍</text>
+      <input
+        class="search-input"
+        placeholder="搜索菜品"
+        value="{{searchKeyword}}"
+        bindinput="onSearchInput"
+      />
+    </view>
+
+    <!-- 分类筛选 Tab -->
+    <scroll-view scroll-x class="category-tabs" enhanced="{{true}}" show-scrollbar="{{false}}">
+      <view
+        class="category-tab {{filterCategoryId === 0 ? 'active' : ''}}"
+        data-id="{{0}}"
+        bindtap="selectCategory"
+      >
+        全部
+      </view>
+      <view
+        class="category-tab {{filterCategoryId === item.id ? 'active' : ''}}"
+        wx:for="{{categories}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="selectCategory"
+      >
+        {{item.name}}
+      </view>
+    </scroll-view>
+
+    <!-- 菜品列表 -->
+    <view class="dish-list">
+      <view
+        class="dish-card card"
+        wx:for="{{dishes}}"
+        wx:key="id"
+      >
+        <!-- 左侧：菜品图片 -->
+        <view class="dish-img-wrap">
+          <image
+            wx:if="{{item.imageUrl}}"
+            class="dish-img"
+            src="{{item.imageUrl}}"
+            mode="aspectFill"
+          />
+          <view wx:else class="dish-img-placeholder">
+            <text>🍽️</text>
+          </view>
+        </view>
+
+        <!-- 右侧：信息区 -->
+        <view class="dish-info">
+          <text class="dish-name">{{item.name}}</text>
+          <view class="dish-meta">
+            <text class="dish-category-tag">{{item.categoryName || '未分类'}}</text>
+            <text class="dish-tag-text" wx:if="{{item.tag}}">"{{item.tag}}"</text>
+          </view>
+          <text class="dish-order-count">已点{{item.orderCount}}次</text>
+
+          <!-- 右下角：编辑、删除按钮 -->
+          <view class="dish-actions">
+            <view
+              class="action-btn"
+              data-dish="{{item}}"
+              bindtap="showEditModal"
+            >
+              ✏️
+            </view>
+            <view
+              class="action-btn danger"
+              data-id="{{item.id}}"
+              bindtap="deleteDish"
+            >
+              🗑️
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{!loading && dishes.length === 0}}">
+      <text class="empty-text">暂无菜品，点击右下角添加</text>
+    </view>
+  </view>
+</scroll-view>
+
+<!-- 右下角悬浮添加按钮 -->
+<view class="fab" bindtap="showAddModal">
+  <text class="fab-icon">+</text>
+</view>
+
+<!-- 添加/编辑菜品弹窗（半屏） -->
+<view class="modal-mask" wx:if="{{showEditModal}}" bindtap="hideModal">
+  <view class="modal-content" catchtap="">
+    <view class="modal-header">
+      <text class="modal-title">{{editMode === 'add' ? '添加菜品' : '编辑菜品'}}</text>
+    </view>
+
+    <view class="modal-body">
+      <view class="form-item">
+        <text class="form-label">菜品名称</text>
+        <input
+          class="form-input"
+          placeholder="请输入菜品名称"
+          value="{{editingDish.name}}"
+          bindinput="onNameInput"
+        />
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">分类</text>
+        <picker
+          mode="selector"
+          range="{{categories}}"
+          range-key="name"
+          value="{{editingDish._categoryIndex}}"
+          bindchange="onCategoryChange"
+        >
+          <view class="form-picker">
+            {{editingDish._categoryName || '请选择分类'}}
+          </view>
+        </picker>
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">图片</text>
+        <view class="image-upload-area">
+          <!-- 已有图片时显示预览，点击可重新选择 -->
+          <view wx:if="{{editingDish.imageUrl}}" class="image-preview-wrap" bindtap="chooseImage">
+            <image
+              class="upload-preview"
+              src="{{editingDish.imageUrl}}"
+              mode="aspectFill"
+            />
+            <view class="image-overlay">
+              <text class="overlay-text">重新选择</text>
+            </view>
+          </view>
+          <!-- 无图片时显示拍照/相册入口 -->
+          <view wx:else class="upload-actions" bindtap="chooseImage">
+            <view class="upload-icon-area">
+              <text class="upload-camera-icon">📷</text>
+              <text class="upload-hint">拍照 / 相册</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">标签（可选）</text>
+        <input
+          class="form-input"
+          placeholder="如：大荔最最爱"
+          value="{{editingDish.tag}}"
+          bindinput="onTagInput"
+        />
+      </view>
+    </view>
+
+    <view class="modal-footer">
+      <button class="btn-cancel" bindtap="hideModal">取消</button>
+      <button class="btn-confirm" bindtap="saveDish">确认</button>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,177 @@
+/**
+ * 绑定关系页样式 - 三餐四季
+ * 使用 app.less 中的全局变量
+ */
+@import '../../app.less';
+
+/* ========== 页面容器 ========== */
+.page-container {
+  height: 100vh;
+  background: @bg-color;
+}
+
+.page-content {
+  padding: 32rpx 24rpx 64rpx;
+}
+
+/* ========== 头部区域 ========== */
+.header-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48rpx 0 40rpx;
+}
+
+.header-icon {
+  font-size: 64rpx;
+  margin-bottom: 16rpx;
+}
+
+.header-title {
+  font-size: 40rpx;
+  font-weight: bold;
+  color: @text-primary;
+  margin-bottom: 12rpx;
+}
+
+.header-subtitle {
+  font-size: 28rpx;
+  color: @text-secondary;
+}
+
+/* ========== 卡片通用 ========== */
+.card {
+  background: @card-color;
+  border-radius: 24rpx;
+  padding: 32rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
+}
+
+.card-label {
+  display: block;
+  font-size: 26rpx;
+  color: @text-secondary;
+  margin-bottom: 16rpx;
+}
+
+/* ========== 我的邀请码卡片 ========== */
+.invite-card {
+  text-align: center;
+}
+
+.invite-code-value {
+  display: block;
+  font-size: 40rpx;
+  font-weight: 600;
+  color: @primary-color;
+  margin-bottom: 24rpx;
+  letter-spacing: 4rpx;
+}
+
+.btn-copy {
+  width: 100%;
+  height: 80rpx;
+  line-height: 80rpx;
+  background: @primary-light;
+  color: @primary-color;
+  border: none;
+  border-radius: 40rpx;
+  font-size: 28rpx;
+
+  &::after {
+    border: none;
+  }
+}
+
+/* ========== 绑定输入卡片 ========== */
+.bind-card .code-input {
+  width: 100%;
+  height: 88rpx;
+  padding: 0 24rpx;
+  margin-bottom: 24rpx;
+  background: @bg-color;
+  border-radius: 16rpx;
+  font-size: 30rpx;
+  color: @text-primary;
+  box-sizing: border-box;
+}
+
+.btn-bind {
+  width: 100%;
+  height: 88rpx;
+  line-height: 88rpx;
+  background: @primary-color;
+  color: #fff;
+  border: none;
+  border-radius: 40rpx;
+  font-size: 30rpx;
+  font-weight: 500;
+
+  &::after {
+    border: none;
+  }
+}
+
+/* ========== 伴侣信息卡片 ========== */
+.partner-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48rpx 32rpx;
+}
+
+.partner-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24rpx;
+}
+
+.partner-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.partner-avatar {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  background: @primary-light;
+  margin-bottom: 12rpx;
+}
+
+.partner-nickname {
+  font-size: 28rpx;
+  color: @text-primary;
+}
+
+.heart-between {
+  font-size: 40rpx;
+  margin: 0 24rpx;
+}
+
+.days-text {
+  font-size: 28rpx;
+  color: @text-secondary;
+}
+
+/* ========== 解除绑定按钮 ========== */
+.btn-unbind {
+  width: 100%;
+  height: 88rpx;
+  line-height: 88rpx;
+  background: @danger-color;
+  color: #fff;
+  border: none;
+  border-radius: 40rpx;
+  font-size: 30rpx;
+  font-weight: 500;
+  margin-top: 24rpx;
+
+  &::after {
+    border: none;
+  }
+}

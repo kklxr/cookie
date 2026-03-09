@@ -1,0 +1,77 @@
+<!--
+  绑定关系页 - 三餐四季
+  两个状态：未绑定（输入对方邀请码）、已绑定（展示伴侣信息，可解除绑定）
+-->
+<navigation-bar
+  title="三餐四季"
+  back="{{true}}"
+  color="white"
+  background="#5B8C5A"
+></navigation-bar>
+
+<scroll-view scroll-y class="page-container">
+  <view class="page-content">
+    <!-- 状态1：未绑定 -->
+    <block wx:if="{{!hasRelationship}}">
+      <view class="header-section">
+        <text class="header-icon">💕</text>
+        <text class="header-title">绑定关系</text>
+        <text class="header-subtitle">和 TA 一起开始美食之旅</text>
+      </view>
+
+      <!-- 我的邀请码卡片 -->
+      <view class="card invite-card">
+        <text class="card-label">我的邀请码</text>
+        <text class="invite-code-value">{{myInviteCode || '-'}}</text>
+        <button class="btn-copy" bindtap="copyInviteCode">复制邀请码</button>
+      </view>
+
+      <!-- 输入对方邀请码 -->
+      <view class="card bind-card">
+        <text class="card-label">输入对方邀请码</text>
+        <input
+          class="code-input"
+          placeholder="请输入对方邀请码"
+          value="{{partnerCode}}"
+          bindinput="onCodeInput"
+        />
+        <button class="btn-bind" bindtap="bindRelation">确认绑定</button>
+      </view>
+    </block>
+
+    <!-- 状态2：已绑定 -->
+    <block wx:else>
+      <view class="header-section">
+        <text class="header-icon">💕</text>
+        <text class="header-title">已绑定</text>
+      </view>
+
+      <!-- 伴侣信息卡片 -->
+      <view class="card partner-card">
+        <view class="partner-row">
+          <view class="partner-item">
+            <image
+              class="partner-avatar"
+              src="{{relationship.partner.avatarUrl || defaultAvatar}}"
+              mode="aspectFill"
+            />
+            <text class="partner-nickname">{{relationship.partner.nickname || 'TA'}}</text>
+          </view>
+          <text class="heart-between">❤️</text>
+          <view class="partner-item">
+            <image
+              class="partner-avatar"
+              src="{{userInfo.avatarUrl || defaultAvatar}}"
+              mode="aspectFill"
+            />
+            <text class="partner-nickname">{{userInfo.nickname || '我'}}</text>
+          </view>
+        </view>
+        <text class="days-text">在一起 {{relationship.days || 0}} 天</text>
+      </view>
+
+      <!-- 解除绑定按钮 -->
+      <button class="btn-unbind" bindtap="unbindRelation">解除绑定</button>
+    </block>
+  </view>
+</scroll-view>
