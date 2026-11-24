@@ -26,8 +26,12 @@ const KEYS = {
 /** 数据结构版本：以后改字段结构时 +1，并在这里补迁移逻辑 */
 const DATA_VERSION = 1;
 
-/** 默认昵称 */
-const DEFAULT_NICKNAME = '我';
+/**
+ * 默认昵称：留空表示"尚未设置"
+ * 页面展示时再兜底成「我」（见 home.wxml / profile.wxml），
+ * 这样首页才能用「昵称和头像都为空」判断是不是首次使用。
+ */
+const DEFAULT_NICKNAME = '';
 
 /** 新增菜品/点菜的入参 */
 export interface IDishInput {

@@ -45,6 +45,13 @@ Page({
     const app = getApp<IAppOption>();
     app.refreshUserInfo();
 
+    // 首次使用（没头像也没昵称）先去引导页授权，再进首页
+    const userInfo = app.globalData.userInfo;
+    if (!userInfo.nickname && !userInfo.avatarUrl) {
+      wx.redirectTo({ url: '/pages/login/login' });
+      return;
+    }
+
     const todayOrders = listTodayOrders().map((order) => ({
       ...order,
       _mealText: getMealText(order.mealType),
@@ -53,7 +60,7 @@ Page({
 
     this.setData({
       greeting: this.getGreeting(),
-      userInfo: app.globalData.userInfo,
+      userInfo,
       todayOrders,
       hasOrder: todayOrders.length > 0,
       stats: getStats(),

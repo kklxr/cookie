@@ -223,8 +223,75 @@ fs.saveFileSync(tempFilePath, `${wx.env.USER_DATA_PATH}/images/dish_1234.jpg`);
 | 文件 | 职责 |
 |------|------|
 | `miniprogram/app.ts` | 入口：`onLaunch` 初始化本地数据、把用户资料放进 `globalData` |
+| `miniprogram/pages/login/` | 首次使用引导：用户主动授权头像昵称，存本地 |
 | `miniprogram/utils/storage.ts` | 数据层：分类/菜品/点菜/用户/统计/重置，全部本地 |
 | `miniprogram/utils/seed.ts` | 首次使用的示例分类与菜品 |
 | `miniprogram/utils/file.ts` | 图片落盘与删除 |
 | `miniprogram/utils/util.ts` | 纯函数：日期文案、餐次文案、默认头像 |
 | `miniprogram/typings/index.d.ts` | 全局类型（`IUserInfo`、`IDish`、`IOrder`…），`typings/index.d.ts` 保持同步 |
+
+---
+
+## 七、头像和昵称是怎么拿到的（所谓"微信登录"）
+
+### 7.1 先认清三个能力的变化
+
+| 能力 | 现在还能用吗 | 说明 |
+|------|-------------|------|
+| `wx.login()` | 可用 | 只返回临时 **code**（5 分钟有效、一次一换）。必须由**后端**用 AppSecret 换 `openid`/`session_key`，前端拿 code 什么也做不了 |
+| `wx.getUserInfo()` / `wx.getUserProfile()` | **已失效** | 2022-10-25 起微信收回：昵称统一返回"微信用户"，头像返回灰色默认图 |
+| `button open-type="chooseAvatar"` + `input type="nickname"` | **当前唯一合规方式** | 用户点按钮选头像（可直接选微信头像），输入框聚焦时唤起微信昵称填写 |
+
+结论：**"静默登录并自动拿到头像昵称"这条路已经被微信封了**，任何教程里写 `getUserProfile` 直接拿真实昵称的方案现在都是失效的。
+本项目做的是：首次进入 → 引导页让用户主动授权 → 存本地 → 首页展示。
+
+### 7.2 本项目的实现路径
+
+```
+home.onShow → refreshPage()
+  ├─ 昵称和头像都为空（首次使用）→ wx.redirectTo('/pages/login/login')
+  └─ 已有资料 → 正常渲染
+
+login 页
+  ├─ <button open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">  选头像（临时路径，仅预览）
+  ├─ <input type="nickname" bindinput/bindblur/bindchange>                填昵称（自动填充靠 blur/change 兜底）
+  └─ 提交 → saveLocalImage(临时路径) → updateUserInfo({ nickname, avatarUrl })
+            → app.refreshUserInfo() → wx.switchTab('/pages/home/home')
+```
+
+两个细节很重要：
+
+1. **`type="nickname"` 的自动填充不触发 `bindinput`**，只触发 `bindblur` / `bindchange`，所以三个事件都要绑，否则用户点了微信昵称却没生效。
+2. **`chooseAvatar` 给的是临时路径**，必须经 `saveLocalImage()` 转存（见第二章 2.3），否则重启后头像变空白。
+
+### 7.3 以后接了后端，完整登录该怎么写
+
+前端只需要这三步（其余都在服务端）：
+
+```ts
+// 1. 拿 code
+const { code } = await wx.login();
+
+// 2. 发给自己的后端，换自己的登录态（token）
+const res = await wx.request({
+  url: 'https://your-api.com/api/auth/login',
+  method: 'POST',
+  data: { code },
+});
+// res.data.data = { token, userInfo }
+
+// 3. 存 token，之后每个请求带 Authorization: Bearer <token>
+wx.setStorageSync('token', res.data.data.token);
+```
+
+服务端要做的事（缺一不可）：
+
+```
+用 code + AppID + AppSecret 请求
+https://api.weixin.qq.com/sns/jscode2session?appid=&secret=&js_code=&grant_type=authorization_code
+→ 拿到 openid（用户在本小程序的唯一标识）
+→ 查库/建用户 → 签发自己的 token 返回
+```
+
+注意：**openid 不是昵称头像**。真要展示头像昵称，仍然要靠 7.1 里的 `chooseAvatar` + `type="nickname"` 让用户填一次，然后随请求存到后端。
+`wx.login` 只解决"这个用户是谁（openid）"，不解决"他叫什么、长什么样"。

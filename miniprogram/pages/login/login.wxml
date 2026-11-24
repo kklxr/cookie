@@ -1,0 +1,59 @@
+<!--
+  首次使用引导页 - 三餐四季
+  用 chooseAvatar + type="nickname" 让用户授权头像昵称（微信已不允许静默获取）
+-->
+<navigation-bar
+  title="三餐四季"
+  back="{{false}}"
+  color="white"
+  background="linear-gradient(180deg, #6B9F6A 0%, #8FBC8F 100%)"
+></navigation-bar>
+
+<scroll-view scroll-y class="page-container">
+  <view class="page-content">
+    <!-- 欢迎区域 -->
+    <text class="welcome-icon">🍳</text>
+    <text class="welcome-title">欢迎来到三餐四季</text>
+    <text class="welcome-subtitle">设置头像和昵称，让记录更像自己</text>
+
+    <!-- 头像 + 昵称 -->
+    <view class="form-section">
+      <button
+        class="avatar-btn"
+        open-type="chooseAvatar"
+        bindchooseavatar="onChooseAvatar"
+      >
+        <image
+          wx:if="{{avatarUrl}}"
+          class="avatar-img"
+          src="{{avatarUrl}}"
+          mode="aspectFill"
+        />
+        <view wx:else class="avatar-placeholder">
+          <text class="avatar-placeholder-icon">📷</text>
+          <text class="avatar-placeholder-text">选择头像</text>
+        </view>
+      </button>
+
+      <view class="nickname-input-wrapper">
+        <input
+          class="nickname-input"
+          type="nickname"
+          placeholder="请输入昵称"
+          placeholder-class="nickname-placeholder"
+          value="{{nickname}}"
+          bindinput="onNicknameInput"
+          bindblur="onNicknameInput"
+          bindchange="onNicknameInput"
+        />
+      </view>
+
+      <button
+        class="btn-submit"
+        disabled="{{submitting}}"
+        bindtap="submit"
+      >{{submitting ? '保存中...' : '进入小程序'}}</button>
+
+    </view>
+  </view>
+</scroll-view>
