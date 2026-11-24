@@ -4,9 +4,7 @@
     "pages/order/order",
     "pages/dishes/dishes",
     "pages/history/history",
-    "pages/profile/profile",
-    "pages/bindRelation/bindRelation",
-    "pages/login/login"
+    "pages/profile/profile"
   ],
   "window": {
     "navigationBarTextStyle": "white",

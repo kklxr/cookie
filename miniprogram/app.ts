@@ -1,71 +1,28 @@
 // app.ts
 // 三餐四季 - 点菜微信小程序
+//
+// 没有后端：onLaunch 只做两件事
+//   1. 初始化本地数据（首次打开写入示例分类/菜品）
+//   2. 把用户资料读进 globalData，供各页面使用
 
-// 后端 API 基础地址
-const BASE_URL = 'http://localhost:3000';
+import { initStorage, getUserInfo } from './utils/storage';
 
 App<IAppOption>({
   globalData: {
-    userInfo: null,
-    token: '',
-    baseUrl: BASE_URL
+    userInfo: {
+      nickname: '',
+      avatarUrl: '',
+      createdAt: '',
+    },
   },
 
   onLaunch() {
-    // 检查本地缓存的 token
-    const token = wx.getStorageSync('token');
-    if (token) {
-      this.globalData.token = token;
-      // 获取用户信息
-      this.getUserInfo();
-    }
+    initStorage();
+    this.refreshUserInfo();
   },
 
-  // 获取用户信息
-  getUserInfo() {
-    const token = this.globalData.token;
-    if (!token) return;
-
-    wx.request({
-      url: `${BASE_URL}/api/user/info`,
-      header: { 'Authorization': `Bearer ${token}` },
-      success: (res: any) => {
-        if (res.data.code === 0) {
-          this.globalData.userInfo = res.data.data;
-        }
-      }
-    });
+  /** 从本地存储重新读取用户资料 */
+  refreshUserInfo() {
+    this.globalData.userInfo = getUserInfo();
   },
-
-  // 微信登录
-  login(): Promise<any> {
-    return new Promise((resolve, reject) => {
-      wx.login({
-        success: (res) => {
-          if (res.code) {
-            wx.request({
-              url: `${BASE_URL}/api/auth/login`,
-              method: 'POST',
-              data: { code: res.code },
-              success: (response: any) => {
-                if (response.data.code === 0) {
-                  const { token, userInfo } = response.data.data;
-                  this.globalData.token = token;
-                  this.globalData.userInfo = userInfo;
-                  wx.setStorageSync('token', token);
-                  resolve(response.data.data);
-                } else {
-                  reject(response.data);
-                }
-              },
-              fail: reject
-            });
-          } else {
-            reject(new Error('wx.login failed'));
-          }
-        },
-        fail: reject
-      });
-    });
-  }
 });

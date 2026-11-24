@@ -1,105 +1,71 @@
+/**
+ * 自定义导航栏（保留小程序官方 weui 结构，按本项目的实际用法精简）
+ *
+ * 用法：<navigation-bar title="三餐四季" back="{{true}}" color="white" background="#5B8C5A" />
+ * 页面用了自定义导航栏（app.json 里 navigationStyle: custom），
+ * 所以需要自己处理状态栏高度和胶囊按钮的位置。
+ */
 Component({
-  options: {
-    multipleSlots: true // 在组件定义时的选项中启用多slot支持
-  },
-  /**
-   * 组件的属性列表
-   */
   properties: {
-    extClass: {
-      type: String,
-      value: ''
-    },
+    /** 标题文字 */
     title: {
       type: String,
-      value: ''
+      value: '',
     },
+    /** 背景色或渐变，直接写进 style */
     background: {
       type: String,
-      value: ''
+      value: '',
     },
+    /** 标题颜色 */
     color: {
       type: String,
-      value: ''
+      value: '',
     },
+    /** 是否显示左上角返回按钮 */
     back: {
       type: Boolean,
-      value: true
-    },
-    loading: {
-      type: Boolean,
-      value: false
-    },
-    homeButton: {
-      type: Boolean,
-      value: false,
-    },
-    animated: {
-      // 显示隐藏的时候opacity动画效果
-      type: Boolean,
-      value: true
-    },
-    show: {
-      // 显示隐藏导航，隐藏的时候navigation-bar的高度占位还在
-      type: Boolean,
       value: true,
-      observer: '_showChange'
-    },
-    // back为true的时候，返回的页面深度
-    delta: {
-      type: Number,
-      value: 1
     },
   },
-  /**
-   * 组件的初始数据
-   */
+
   data: {
-    displayStyle: ''
+    /** 是否 iOS（iOS 与 Android 的状态栏高度处理不同） */
+    ios: false,
+    /** 右侧留出胶囊按钮的位置 */
+    innerPaddingRight: '',
+    /** 左侧宽度，保证标题居中 */
+    leftWidth: '',
+    /** 状态栏占位（Android / 开发者工具需要） */
+    safeAreaTop: '',
   },
+
   lifetimes: {
     attached() {
-      const rect = wx.getMenuButtonBoundingClientRect()
+      // 胶囊按钮位置，用于给导航栏留出避让空间
+      const rect = wx.getMenuButtonBoundingClientRect();
       wx.getSystemInfo({
         success: (res) => {
-          const isAndroid = res.platform === 'android'
-          const isDevtools = res.platform === 'devtools'
+          const isAndroid = res.platform === 'android';
+          const isDevtools = res.platform === 'devtools';
           this.setData({
             ios: !isAndroid,
             innerPaddingRight: `padding-right: ${res.windowWidth - rect.left}px`,
-            leftWidth: `width: ${res.windowWidth - rect.left }px`,
-            safeAreaTop: isDevtools || isAndroid ? `height: calc(var(--height) + ${res.safeArea.top}px); padding-top: ${res.safeArea.top}px` : ``
-          })
-        }
-      })
+            leftWidth: `width: ${res.windowWidth - rect.left}px`,
+            safeAreaTop:
+              isDevtools || isAndroid
+                ? `height: calc(var(--height) + ${res.safeArea.top}px); padding-top: ${res.safeArea.top}px`
+                : '',
+          });
+        },
+      });
     },
   },
-  /**
-   * 组件的方法列表
-   */
+
   methods: {
-    _showChange(show: boolean) {
-      const animated = this.data.animated
-      let displayStyle = ''
-      if (animated) {
-        displayStyle = `opacity: ${
-          show ? '1' : '0'
-        };transition:opacity 0.5s;`
-      } else {
-        displayStyle = `display: ${show ? '' : 'none'}`
-      }
-      this.setData({
-        displayStyle
-      })
-    },
+    /** 返回上一页 */
     back() {
-      const data = this.data
-      if (data.delta) {
-        wx.navigateBack({
-          delta: data.delta
-        })
-      }
-      this.triggerEvent('back', { delta: data.delta }, {})
-    }
+      wx.navigateBack({ delta: 1 });
+    },
   },
-})
+});

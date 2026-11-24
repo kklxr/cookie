@@ -16,28 +16,13 @@
     <view class="greeting-section">
       <text class="greeting-text">{{greeting}}</text>
       <view class="avatar-row">
-        <!-- 左侧：当前用户头像 -->
         <view class="avatar-item">
           <image
             class="avatar-img"
-            src="{{userInfo.avatarUrl}}"
+            src="{{userInfo.avatarUrl || defaultAvatar}}"
             mode="aspectFill"
           />
           <text class="avatar-name">{{userInfo.nickname || '我'}}</text>
-        </view>
-        <!-- 中间：爱心 + 天数 badge -->
-        <view class="heart-wrapper">
-          <view class="days-badge" wx:if="{{relationship.days}}">{{relationship.days}}天</view>
-          <text class="heart-icon">❤️</text>
-        </view>
-        <!-- 右侧：对方头像 -->
-        <view class="avatar-item">
-          <image
-            class="avatar-img"
-            src="{{relationship.partner.avatarUrl}}"
-            mode="aspectFill"
-          />
-          <text class="avatar-name">{{relationship.partner.nickname || 'TA'}}</text>
         </view>
       </view>
     </view>
@@ -50,13 +35,13 @@
         <text class="empty-text">今天还没有点菜哦~</text>
         <button class="btn-primary" bindtap="goToOrder">去点菜</button>
       </view>
-      <!-- 已点菜状态：展示点菜记录列表 -->
+      <!-- 已点菜状态：展示点菜记录列表（支持一天多次） -->
       <view class="order-list" wx:else>
-        <view
-          class="order-item"
-          wx:for="{{todayOrders}}"
-          wx:key="id"
-        >
+        <view class="order-item" wx:for="{{todayOrders}}" wx:key="id">
+          <view class="order-meta">
+            <text class="order-meal">{{item._mealText}}</text>
+            <text class="order-time">{{item._timeText}}</text>
+          </view>
           <view class="order-dishes">
             <text
               class="dish-tag"
@@ -78,25 +63,46 @@
           <view class="quick-icon quick-icon-blue">🧑</view>
           <text class="quick-label">个人中心</text>
         </view>
-        <view class="quick-item" bindtap="goToBindRelation">
-          <view class="quick-icon quick-icon-pink">💕</view>
-          <text class="quick-label">绑定关系</text>
+        <view class="quick-item" bindtap="goToDishes">
+          <view class="quick-icon quick-icon-pink">📖</view>
+          <text class="quick-label">菜品库</text>
         </view>
         <view class="quick-item" bindtap="goToHistory">
           <view class="quick-icon quick-icon-green">📋</view>
           <text class="quick-label">最近点菜</text>
         </view>
-        <view class="quick-item" bindtap="goToNotify">
-          <view class="quick-icon quick-icon-orange">🔔</view>
-          <text class="quick-label">订阅通知</text>
+        <view class="quick-item" bindtap="clearAllData">
+          <view class="quick-icon quick-icon-orange">🧹</view>
+          <text class="quick-label">清空数据</text>
         </view>
       </view>
     </view>
 
-    <!-- 4. 本月统计（可选） -->
-    <view class="card stats-card" wx:if="{{stats.monthOrderCount !== undefined}}">
-      <text class="section-title">📊 本月统计</text>
-      <text class="stats-text">本月点菜 {{stats.monthOrderCount || 0}} 次</text>
+    <!-- 4. 本月统计 -->
+    <view class="card stats-card">
+      <text class="section-title">📊 数据统计</text>
+      <view class="stats-row">
+        <view class="stats-item">
+          <text class="stats-value">{{stats.monthOrderCount}}</text>
+          <text class="stats-label">本月点菜</text>
+        </view>
+        <view class="stats-item">
+          <text class="stats-value">{{stats.totalOrderCount}}</text>
+          <text class="stats-label">累计点菜</text>
+        </view>
+        <view class="stats-item">
+          <text class="stats-value">{{stats.totalDishCount}}</text>
+          <text class="stats-label">菜的种数</text>
+        </view>
+      </view>
+      <view class="top-dishes" wx:if="{{stats.topDishes.length > 0}}">
+        <text class="stats-label">最常点：</text>
+        <text
+          class="top-dish-tag"
+          wx:for="{{stats.topDishes}}"
+          wx:key="name"
+        >{{item.name}} x{{item.count}}</text>
+      </view>
     </view>
   </view>
 </scroll-view>

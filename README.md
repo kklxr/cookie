@@ -2,191 +2,88 @@
 
 一款面向情侣/家人的私人点菜小程序，解决每天"吃什么"的选择难题。
 
+> **当前版本：纯本地版**
+> 暂时不做后端，所有数据（菜品、点菜记录、个人资料）都存在小程序本机，图片也保存在本地文件系统。
+> 没有任何网络请求，导入后即可完整体验；后续想接后端时，只需替换 `miniprogram/utils/storage.ts` 一处实现。
+>
+> - 本地数据层与机制说明：[docs/local-data.md](docs/local-data.md)
+> - 最初的产品/接口设计（含已暂缓的后端方案）：[docs/requirements.md](docs/requirements.md)
+
 ---
 
 ## 项目结构
 
 ```
 test/
-├── miniprogram/          # 微信小程序前端
-│   ├── pages/            # 页面
-│   │   ├── home/         # 首页（Tab）
-│   │   ├── order/        # 点菜（Tab）
-│   │   ├── dishes/       # 菜品库（Tab）
-│   │   ├── history/      # 历史（Tab）
-│   │   ├── login/        # 首次登录引导
-│   │   ├── profile/      # 个人中心
-│   │   └── bindRelation/ # 绑定关系
-│   ├── components/       # 组件（navigation-bar）
-│   ├── utils/            # 工具函数（request、util）
-│   ├── assets/tab/       # TabBar 图标
-│   ├── app.ts            # 入口
-│   ├── app.json          # 全局配置
-│   └── app.less          # 全局样式
-├── server/               # Node.js 后端
-│   ├── src/
-│   │   ├── app.ts        # Koa 入口
-│   │   ├── config/       # 配置
-│   │   ├── middleware/    # 中间件（auth、errorHandler、logger）
-│   │   ├── routes/       # 路由
-│   │   ├── controllers/  # 控制器
-│   │   ├── models/       # 数据库模型（SQLite）
-│   │   ├── services/     # 服务（微信登录、通知）
-│   │   └── utils/        # 工具（response、token）
-│   ├── data/             # SQLite 数据库文件（自动创建）
-│   ├── uploads/          # 上传文件存储
-│   │   ├── dishes/       # 菜品图片
-│   │   └── avatars/      # 头像
-│   └── package.json
-└── docs/
-    └── requirements.md   # 需求文档
+├── miniprogram/              # 小程序代码（miniprogramRoot）
+│   ├── pages/
+│   │   ├── home/             # 首页（Tab）：今日点菜、快捷入口、统计
+│   │   ├── order/            # 点菜（Tab）：左右分栏选菜、购物确认
+│   │   ├── dishes/           # 菜品库（Tab）：增删改查菜品
+│   │   ├── history/          # 历史（Tab）：点菜记录，长按删除
+│   │   └── profile/          # 个人中心：本地资料、统计、清空数据
+│   ├── components/
+│   │   └── navigation-bar/   # 自定义导航栏（自定义 navigationStyle 用）
+│   ├── utils/
+│   │   ├── storage.ts        # ★ 本地数据层（代替后端接口）
+│   │   ├── file.ts           # 图片保存到本地文件系统
+│   │   ├── seed.ts           # 首次使用的示例分类/菜品
+│   │   └── util.ts           # 纯函数：日期、餐次文案、默认头像
+│   ├── assets/tab/           # TabBar 图标（当前为占位图）
+│   ├── typings/              # 全局类型定义
+│   ├── app.ts                # 入口：初始化本地数据
+│   ├── app.json              # 页面、TabBar、渲染器配置
+│   └── app.less              # 全局样式与变量
+├── typings/                  # TypeScript 类型（含微信官方 wx 声明）
+├── docs/
+│   ├── local-data.md         # 本地数据方案 + 小程序开发机制说明
+│   └── requirements.md       # 需求文档（原始设计，含暂缓的后端部分）
+├── ui/                       # 设计参考截图
+├── project.config.json       # 微信开发者工具项目配置
+├── tsconfig.json
+└── package.json
 ```
 
 ---
 
-## 快速启动
+## 快速开始
 
-### 环境要求
+1. 打开**微信开发者工具** → 导入项目，选择本仓库根目录 `test/`（**不是** `miniprogram/`）
+2. AppID 使用 `project.config.json` 里的，或换成你自己的
+3. 确认已启用 TypeScript / Less 编译插件（`project.config.json` 里已配好）
+4. 编译完成即可预览，**不需要启动任何后端服务**
 
-- **Node.js** >= 16
-- **微信开发者工具**（下载：https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html）
-
-### 1. 启动后端服务
-
-```bash
-# 进入后端目录
-cd server
-
-# 安装依赖
-npm install
-
-# 开发模式启动（自动重启）
-npm run dev
-```
-
-启动成功后会看到：
-
-```
-[三餐四季] 服务已启动: http://localhost:3000
-[API] Base URL: http://localhost:3000/api
-```
-
-首次启动会自动创建 `data/database.sqlite` 数据库文件和所有表。
-
-### 2. 启动前端小程序
-
-1. 打开**微信开发者工具**
-2. 导入项目，选择 `test/` 根目录（不是 miniprogram 目录）
-3. AppID 使用 `project.config.json` 中已有的，或替换为你自己的
-4. 确认编译器插件已启用 TypeScript 和 Less（已在 `project.config.json` 中配置）
-5. 等待编译完成，即可预览
-
-### 3. 开发模式测试登录
-
-后端未配置微信 AppID/Secret 时，自动启用 **mock 登录模式**：
-
-- 小程序调用 `wx.login()` 获取的 code 将直接作为用户标识
-- 首次登录会自动注册用户并生成邀请码
-- 在微信开发者工具中可直接使用
-
-如需真实微信登录，配置环境变量：
-
-```bash
-# Windows
-set WECHAT_APP_ID=你的AppID
-set WECHAT_APP_SECRET=你的AppSecret
-npm run dev
-
-# Mac/Linux
-WECHAT_APP_ID=你的AppID WECHAT_APP_SECRET=你的AppSecret npm run dev
-```
+首次编译时会自动写入示例数据：6 个分类、每类 3 道菜，可直接去点菜页体验。
 
 ---
 
-## 使用流程
+## 数据存在哪里
 
-1. **首次打开**：自动跳转登录页，设置头像和昵称
-2. **绑定关系**：首页 → 快捷操作 → 绑定关系 → 分享邀请码给对方
-3. **对方绑定**：对方输入你的邀请码完成绑定（绑定后自动创建 6 个默认菜品分类）
-4. **添加菜品**：菜品库 Tab → 点击右下角 "+" → 输入菜名、选分类、拍照/选图上传
-5. **点菜**：点菜 Tab → 选择菜品和数量 → 确认点菜 → 添加留言
-6. **查看历史**：历史 Tab 查看所有点菜记录
+| 数据 | 存放位置 | 说明 |
+|------|---------|------|
+| 分类、菜品、点菜记录 | `wx.setStorageSync` | 对象数组，键名统一 `sf_` 前缀 |
+| 用户昵称 | `wx.setStorageSync`（`sf_user`） | 个人资料 |
+| 菜品图片、头像 | 小程序用户目录 `wx.env.USER_DATA_PATH/images/` | 用 `FileSystemManager.saveFileSync` 落盘，重启不丢 |
+
+- Storage 键名：`sf_user`、`sf_categories`、`sf_dishes`、`sf_orders`、`sf_seq`（自增 id）、`sf_data_version`
+- 首页「清空数据」或 个人中心「清空本地数据」可一键恢复初始状态（同时清掉本地图片文件）
+- Storage 总量上限约 10MB（单 key 1MB），图片走文件系统，不占 Storage
+
+原理与数据流详见 [docs/local-data.md](docs/local-data.md)。
 
 ---
 
-## 图片存储
+## 页面功能
 
-当前版本图片存储在后端服务器本地 `server/uploads/` 目录下：
-
-| 目录 | 用途 |
+| 页面 | 功能 |
 |------|------|
-| `uploads/dishes/` | 菜品图片 |
-| `uploads/avatars/` | 用户头像 |
+| 首页 | 时段问候、我的头像昵称、今日点菜记录（支持一天多餐）、快捷入口、本月/累计统计与最常点菜品 |
+| 点菜 | 左侧分类、右侧菜品，搜索（300ms 防抖）、点选与加减数量、确认弹窗（留言 + 餐次）后写入本地 |
+| 菜品库 | 分类筛选、搜索、新增/编辑/删除菜品，拍照或相册选图（自动落盘并清理旧图） |
+| 历史 | 全部点菜记录，按时间倒序，显示日期/餐次/时间/菜品/留言，长按删除，支持下拉刷新 |
+| 个人中心 | 修改头像、昵称，查看统计，清空本地数据 |
 
-文件命名格式：`{时间戳}_{随机字符串}.{扩展名}`
-
-**迁移到云存储**时，只需修改以下两处：
-
-1. **后端**：修改 `server/src/controllers/uploadController.ts` 和 `server/src/routes/upload.ts`，将文件上传目标改为云存储 SDK（如腾讯云 COS、阿里云 OSS），返回云端 URL
-2. **前端**：无需修改，前端通过 `utils/util.ts` 中的 `getImageUrl()` 统一处理图片路径，只要后端返回的 URL 是完整的 https 地址，前端会自动适配
-
----
-
-## API 接口一览
-
-| 方法 | 路径 | 说明 | 认证 |
-|------|------|------|------|
-| POST | `/api/auth/login` | 微信登录 | 否 |
-| GET | `/api/user/info` | 获取用户信息 | 是 |
-| PUT | `/api/user/update` | 更新用户信息 | 是 |
-| POST | `/api/relationship/bind` | 绑定关系 | 是 |
-| GET | `/api/relationship/info` | 获取关系信息 | 是 |
-| DELETE | `/api/relationship/unbind` | 解除绑定 | 是 |
-| GET | `/api/categories` | 获取分类列表 | 是 |
-| POST | `/api/categories` | 添加分类 | 是 |
-| DELETE | `/api/categories/:id` | 删除分类 | 是 |
-| GET | `/api/dishes` | 获取菜品列表 | 是 |
-| GET | `/api/dishes/grouped` | 按分类分组获取菜品 | 是 |
-| POST | `/api/dishes` | 添加菜品 | 是 |
-| PUT | `/api/dishes/:id` | 更新菜品 | 是 |
-| DELETE | `/api/dishes/:id` | 删除菜品 | 是 |
-| POST | `/api/orders` | 提交点菜 | 是 |
-| GET | `/api/orders/today` | 获取今日点菜 | 是 |
-| GET | `/api/orders/history` | 获取历史记录 | 是 |
-| DELETE | `/api/orders/:id` | 删除点菜记录 | 是 |
-| GET | `/api/orders/stats` | 本月统计 | 是 |
-| POST | `/api/upload/image` | 上传图片 | 是 |
-
-详细接口文档见 `docs/requirements.md` 第六章。
-
----
-
-## 常用命令
-
-```bash
-# 后端
-cd server
-npm run dev       # 开发模式（热重启）
-npm run build     # 编译 TypeScript
-npm start         # 生产模式启动
-
-# 重置数据库（删除后重启会自动重建）
-rm server/data/database.sqlite
-```
-
----
-
-## TabBar 图标
-
-当前使用 1x1 像素占位图标。替换方式：
-
-1. 准备 8 张 81×81 像素的 PNG 图标
-2. 替换 `miniprogram/assets/tab/` 目录下的文件：
-   - `home.png` / `home-active.png`
-   - `order.png` / `order-active.png`
-   - `dishes.png` / `dishes-active.png`
-   - `history.png` / `history-active.png`
-3. active 版本建议使用主色 `#5B8C5A`，普通版本使用灰色 `#999999`
+与原方案相比已移除：后端服务、登录页（`wx.login` + token）、绑定关系页（邀请码/在一起天数）、图片上传接口、订阅消息空壳入口。
 
 ---
 
@@ -195,7 +92,23 @@ rm server/data/database.sqlite
 | 层级 | 技术 |
 |------|------|
 | 前端 | 微信小程序原生 · TypeScript · Less · Skyline 渲染 |
-| 后端 | Node.js · Koa2 · TypeScript |
-| 数据库 | SQLite（better-sqlite3） |
-| 认证 | JWT（jsonwebtoken） |
-| 文件上传 | @koa/multer · 本地存储（可迁移云存储） |
+| 数据 | 本地 Storage + 本地文件系统（无后端、无数据库） |
+
+---
+
+## 常见改动指引
+
+- **加字段/改结构**：改 `miniprogram/utils/storage.ts` 的读写逻辑，并把 `DATA_VERSION` 加 1（`initStorage()` 会在版本变化时重新初始化）
+- **加示例菜**：改 `miniprogram/utils/seed.ts`
+- **接后端**：保持页面调用方式不变，只把 `storage.ts` 里的函数改成 `wx.request` 调用即可（对照表见 [docs/local-data.md](docs/local-data.md)）
+- **换 TabBar 图标**：替换 `miniprogram/assets/tab/` 下的 8 张 81×81 PNG
+
+---
+
+## TabBar 图标
+
+当前为占位图。替换方式：
+
+1. 准备 8 张 81×81 像素 PNG
+2. 覆盖 `miniprogram/assets/tab/` 下文件：`home.png` / `home-active.png`、`order.png` / `order-active.png`、`dishes.png` / `dishes-active.png`、`history.png` / `history-active.png`
+3. active 版用主色 `#5B8C5A`，普通版用 `#999999`

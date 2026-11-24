@@ -102,7 +102,7 @@
     </view>
 
     <!-- 空状态 -->
-    <view class="empty-state" wx:if="{{!loading && dishes.length === 0}}">
+    <view class="empty-state" wx:if="{{dishes.length === 0}}">
       <text class="empty-text">暂无菜品，点击右下角添加</text>
     </view>
   </view>
@@ -115,7 +115,7 @@
 
 <!-- 添加/编辑菜品弹窗（半屏） -->
 <view class="modal-mask" wx:if="{{showEditModal}}" bindtap="hideModal">
-  <view class="modal-content" catchtap="">
+  <view class="modal-content" catchtap="preventClose">
     <view class="modal-header">
       <text class="modal-title">{{editMode === 'add' ? '添加菜品' : '编辑菜品'}}</text>
     </view>

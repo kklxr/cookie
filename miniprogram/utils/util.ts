@@ -1,59 +1,71 @@
 /**
- * 工具函数 - 三餐四季点菜小程序
+ * 工具函数 - 三餐四季
+ *
+ * 只保留纯函数（格式化、文案映射），不做任何数据读写。
  */
 
-/**
- * 格式化日期时间为 YYYY/MM/DD HH:mm:ss
- * @param date 日期对象
- * @returns 格式化后的日期时间字符串
- */
-export const formatTime = (date: Date) => {
-  const year = date.getFullYear();
-  const month = date.getMonth() + 1;
-  const day = date.getDate();
-  const hour = date.getHours();
-  const minute = date.getMinutes();
-  const second = date.getSeconds();
+/** 默认头像（灰色圆形，避免空头像报错） */
+export const DEFAULT_AVATAR =
+  'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSI1MCIgZmlsbD0iI0RFRERFQiIvPjwvc3ZnPg==';
 
-  return (
-    [year, month, day].map(formatNumber).join('/') +
-    ' ' +
-    [hour, minute, second].map(formatNumber).join(':')
-  );
+/** 餐次文案映射 */
+const MEAL_TYPE_TEXT: Record<string, string> = {
+  breakfast: '早餐',
+  lunch: '午餐',
+  dinner: '晚餐',
+  other: '其他',
 };
 
 /**
- * 数字补零，小于 10 时前面补 0
- * @param n 数字
- * @returns 补零后的字符串
+ * 餐次枚举转中文
+ * @param mealType breakfast / lunch / dinner / other
  */
-const formatNumber = (n: number) => {
-  const s = n.toString();
-  return s[1] ? s : '0' + s;
-};
+export function getMealText(mealType?: string): string {
+  if (!mealType) return '';
+  return MEAL_TYPE_TEXT[mealType] || '其他';
+}
 
 /**
- * 将后端返回的相对图片路径转为完整 URL
- * 如 "/uploads/dishes/xxx.jpg" → "http://localhost:3000/uploads/dishes/xxx.jpg"
- * 已经是完整 URL（http/https开头）或 data: URI 则直接返回
- * @param path 图片相对路径
- * @returns 完整的图片 URL
+ * 智能日期格式化：今天 / 昨天 / 前天 / 具体日期
+ * @param dateStr ISO 日期字符串
  */
-export const getImageUrl = (imgPath: string): string => {
-  if (!imgPath) return '';
-  if (imgPath.startsWith('http') || imgPath.startsWith('data:')) return imgPath;
-  const app = getApp<IAppOption>();
-  return `${app.globalData.baseUrl}${imgPath}`;
-};
+export function formatDateText(dateStr: string): string {
+  if (!dateStr) return '';
+  const date = new Date(dateStr);
+  if (isNaN(date.getTime())) return '';
+
+  const today = new Date();
+  const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+  const startOfDate = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const diff = Math.round((startOfToday - startOfDate) / (24 * 60 * 60 * 1000));
+
+  if (diff === 0) return '今天';
+  if (diff === 1) return '昨天';
+  if (diff === 2) return '前天';
+  return `${date.getMonth() + 1}月${date.getDate()}日`;
+}
 
 /**
- * 批量处理菜品数据中的图片 URL
- * @param dishes 菜品数组
- * @returns 处理后的菜品数组
+ * 提取时间 HH:mm
+ * @param dateStr ISO 日期字符串
  */
-export const processDishImages = <T extends { imageUrl?: string }>(dishes: T[]): T[] => {
-  return dishes.map(d => ({
-    ...d,
-    imageUrl: getImageUrl(d.imageUrl || '')
-  }));
-};
+export function formatTimeText(dateStr: string): string {
+  if (!dateStr) return '';
+  const date = new Date(dateStr);
+  if (isNaN(date.getTime())) return '';
+  const hour = String(date.getHours()).padStart(2, '0');
+  const minute = String(date.getMinutes()).padStart(2, '0');
+  return `${hour}:${minute}`;
+}
+
+/**
+ * 从某个时间点到今天经过了多少天（含当天，最小为 1）
+ * @param dateStr ISO 日期字符串
+ */
+export function daysSince(dateStr: string): number {
+  if (!dateStr) return 1;
+  const date = new Date(dateStr);
+  if (isNaN(date.getTime())) return 1;
+  const diff = Date.now() - date.getTime();
+  return Math.max(1, Math.floor(diff / (24 * 60 * 60 * 1000)) + 1);
+}

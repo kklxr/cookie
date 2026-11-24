@@ -1,116 +1,105 @@
 /**
  * 个人中心页 - 三餐四季
- * 展示用户信息，支持修改头像、昵称，复制邀请码
+ *
+ * 没有后端账号，用户资料（昵称、头像）直接存在本地：
+ *   getUserInfo() / updateUserInfo()  ->  本地 Storage
+ *   头像图片通过 saveLocalImage() 复制到本地用户目录
  */
 
-import { request, uploadImage } from '../../utils/request';
-
-/** 默认头像占位（灰色圆形） */
-const DEFAULT_AVATAR =
-  'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSI1MCIgZmlsbD0iI0RFRERFQiIvPjwvc3ZnPg==';
+import { getUserInfo, updateUserInfo, getStats, resetAllData } from '../../utils/storage';
+import { saveLocalImage, removeLocalFile } from '../../utils/file';
+import { DEFAULT_AVATAR, daysSince } from '../../utils/util';
 
 Page({
-  /** 页面数据 */
   data: {
-    /** 用户信息 */
+    /** 用户资料 */
     userInfo: {} as IUserInfo,
     /** 默认头像 */
-    defaultAvatar: DEFAULT_AVATAR
+    defaultAvatar: DEFAULT_AVATAR,
+    /** 统计数据 */
+    stats: {
+      monthOrderCount: 0,
+      totalOrderCount: 0,
+      totalDishCount: 0,
+      topDishes: [],
+    } as IStats,
+    /** 从首次使用到今天的天数 */
+    usedDays: 1,
   },
 
-  /** 页面显示时获取最新用户信息 */
   onShow() {
-    this.fetchUserInfo();
+    this.loadData();
   },
 
-  /**
-   * 从接口获取用户信息
-   */
-  fetchUserInfo() {
-    request<IUserInfo>({ url: '/api/user/info' })
-      .then((res) => {
-        this.setData({ userInfo: res.data });
-        // 同步到全局
-        getApp<IAppOption>().globalData.userInfo = res.data;
-      })
-      .catch(() => {});
+  /** 读取本地用户资料和统计 */
+  loadData() {
+    const userInfo = getUserInfo();
+    this.setData({
+      userInfo,
+      stats: getStats(),
+      usedDays: daysSince(userInfo.createdAt),
+    });
   },
 
-  /**
-   * 修改头像
-   * 使用 wx.chooseMedia 选图 + uploadImage 上传 + PUT /api/user/update
-   */
+  /** 修改头像：选图 -> 复制到本地目录 -> 更新资料 */
   changeAvatar() {
     wx.chooseMedia({
       count: 1,
       mediaType: ['image'],
       sourceType: ['album', 'camera'],
       success: (res) => {
-        const tempPath = res.tempFiles[0].tempFilePath;
-        wx.showLoading({ title: '上传中...' });
-        uploadImage(tempPath)
-          .then((url) => {
-            return request({
-              url: '/api/user/update',
-              method: 'PUT',
-              data: { avatarUrl: url }
-            });
-          })
-          .then(() => {
-            wx.hideLoading();
-            wx.showToast({ title: '修改成功', icon: 'success' });
-            this.fetchUserInfo();
-          })
-          .catch(() => {
-            wx.hideLoading();
-          });
-      }
+        const tempPath = res.tempFiles[0]?.tempFilePath;
+        if (!tempPath) return;
+
+        const oldAvatar = this.data.userInfo.avatarUrl;
+        const userInfo = updateUserInfo({ avatarUrl: saveLocalImage(tempPath, 'avatar') });
+        if (oldAvatar && oldAvatar !== userInfo.avatarUrl) removeLocalFile(oldAvatar);
+
+        getApp<IAppOption>().refreshUserInfo();
+        this.setData({ userInfo });
+        wx.showToast({ title: '修改成功', icon: 'success' });
+      },
+      fail: (err) => {
+        console.warn('[profile] 选择头像失败', err);
+      },
     });
   },
 
-  /**
-   * 修改昵称
-   * 使用 wx.showModal 弹出输入框
-   */
+  /** 修改昵称（wx.showModal 的可编辑模式） */
   changeNickname() {
-    const { nickname } = this.data.userInfo;
     wx.showModal({
       title: '修改昵称',
       editable: true,
       placeholderText: '请输入新昵称',
-      content: nickname || '',
+      content: this.data.userInfo.nickname || '',
       success: (res) => {
-        if (res.confirm && res.content) {
-          const newNickname = (res.content as string).trim();
-          if (!newNickname) return;
-          request({
-            url: '/api/user/update',
-            method: 'PUT',
-            data: { nickname: newNickname }
-          })
-            .then(() => {
-              wx.showToast({ title: '修改成功', icon: 'success' });
-              this.fetchUserInfo();
-            });
+        if (!res.confirm) return;
+        const nickname = (res.content || '').trim();
+        if (!nickname) {
+          wx.showToast({ title: '昵称不能为空', icon: 'none' });
+          return;
         }
-      }
+        const userInfo = updateUserInfo({ nickname });
+        getApp<IAppOption>().refreshUserInfo();
+        this.setData({ userInfo });
+        wx.showToast({ title: '修改成功', icon: 'success' });
+      },
     });
   },
 
-  /**
-   * 复制邀请码到剪贴板
-   */
-  copyInviteCode() {
-    const { inviteCode } = this.data.userInfo;
-    if (!inviteCode) {
-      wx.showToast({ title: '暂无邀请码', icon: 'none' });
-      return;
-    }
-    wx.setClipboardData({
-      data: inviteCode,
-      success: () => {
-        wx.showToast({ title: '已复制邀请码', icon: 'success' });
-      }
+  /** 清空本地数据，恢复示例菜单 */
+  clearAllData() {
+    wx.showModal({
+      title: '清空本地数据',
+      content: '菜品、点菜记录和个人资料都会恢复成初始状态，确定继续吗？',
+      confirmColor: '#FF6B6B',
+      success: (res) => {
+        if (!res.confirm) return;
+        resetAllData();
+        getApp<IAppOption>().refreshUserInfo();
+        this.loadData();
+        wx.showToast({ title: '已恢复初始数据', icon: 'success' });
+      },
     });
-  }
+  },
 });

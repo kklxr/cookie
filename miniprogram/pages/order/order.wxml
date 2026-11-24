@@ -9,7 +9,7 @@
   <!-- 1. 标题区域 -->
   <view class="title-section">
     <text class="main-title">今天吃什么？</text>
-    <text class="sub-title">选好菜品，通知廖新茹~</text>
+    <text class="sub-title">选好菜，等着开饭吧~</text>
   </view>
 
   <!-- 2. 搜索框 -->
@@ -38,7 +38,7 @@
     >
       <view
         class="category-item {{selectedCategory === item.categoryId ? 'active' : ''}}"
-        wx:for="{{categories}}"
+        wx:for="{{groupedDishes}}"
         wx:key="categoryId"
         data-id="{{item.categoryId}}"
         bindtap="selectCategory"
@@ -56,7 +56,6 @@
       scroll-with-animation
       enhanced
       show-scrollbar="{{false}}"
-      bindscroll="onDishScroll"
     >
       <view
         class="dish-group"
@@ -130,7 +129,7 @@
   <view class="bottom-bar">
     <view class="bottom-left">
       <text class="bottom-icon">🐸</text>
-      <text class="bottom-text">{{totalCount > 0 ? '已选' + totalCount + '道' : '请选择菜品'}}</text>
+      <text class="bottom-text">{{totalCount > 0 ? '已选' + totalCount + '份' : '请选择菜品'}}</text>
     </view>
     <view
       class="confirm-btn {{totalCount > 0 ? 'active' : ''}}"

@@ -2,6 +2,7 @@
   "compilerOptions": {
     "strictNullChecks": true,
     "noImplicitAny": true,
+    "skipLibCheck": true,
     "module": "CommonJS",
     "target": "ES2020",
     "allowJs": true,

@@ -1,6 +1,6 @@
 <!--
   历史页 - 三餐四季点菜小程序
-  点菜历史记录列表，支持分页、下拉刷新、长按删除
+  点菜历史记录列表，支持下拉刷新、长按删除
 -->
 <navigation-bar
   title="三餐四季"
@@ -12,15 +12,13 @@
 <scroll-view
   scroll-y
   class="page-container"
-  bindscrolltolower="onScrollToLower"
   enhanced="{{true}}"
   show-scrollbar="{{false}}"
 >
   <view class="page-content">
     <!-- 标题 -->
     <text class="page-title">点菜历史</text>
-    <!-- 副标题 -->
-    <text class="page-subtitle">和{{partnerName}}一起的美食记录 ~</text>
+    <text class="page-subtitle">共 {{total}} 条记录，长按可删除</text>
 
     <!-- 记录卡片列表 -->
     <view class="card-list">
@@ -29,12 +27,15 @@
         wx:for="{{list}}"
         wx:key="id"
         data-id="{{item.id}}"
-        bindlongpress="deleteOrder"
+        bindlongpress="onLongPress"
       >
-        <!-- 第一行：日期 + 时间 -->
+        <!-- 第一行：日期 + 餐次/时间 -->
         <view class="card-row date-row">
           <text class="date-label">📅 {{item._dateText}}</text>
-          <text class="time-label">{{item._timeText}}</text>
+          <view class="date-right">
+            <text class="meal-label">{{item._mealText}}</text>
+            <text class="time-label">{{item._timeText}}</text>
+          </view>
         </view>
 
         <!-- 第二行：菜品标签 -->
@@ -64,22 +65,17 @@
           </view>
         </view>
 
-        <!-- 第四行：昵称 + 共 N 道 -->
+        <!-- 第四行：共 N 份 -->
         <view class="card-row footer-row">
-          <text class="footer-user">[{{item.userName}}] 点的菜</text>
-          <text class="footer-count">共 {{item.dishCount}} 道</text>
+          <text class="footer-count">共 {{item.dishCount}} 份</text>
         </view>
       </view>
     </view>
 
-    <!-- 底部：加载中 / 已到底 -->
+    <!-- 底部：空状态 -->
     <view class="list-footer">
-      <view wx:if="{{loading}}" class="loading-wrap">
-        <view class="weui-loading"></view>
-        <text class="loading-text">加载中...</text>
-      </view>
-      <text wx:elif="{{noMore && list.length > 0}}" class="no-more-text">~ 已经到底啦 ~</text>
-      <text wx:elif="{{!loading && list.length === 0}}" class="empty-text">暂无点菜记录</text>
+      <text wx:if="{{list.length === 0}}" class="empty-text">暂无点菜记录</text>
+      <text wx:else class="no-more-text">~ 已经到底啦 ~</text>
     </view>
   </view>
 </scroll-view>
